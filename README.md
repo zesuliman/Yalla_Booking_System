@@ -46,11 +46,11 @@ Yalla follows a microservice architecture. Each service owns its data and commun
 | Review | Ratings and reviews |
 | Reporting | Dashboard metrics and reports, built from events |
 
-Flight reservations and hotel reservations are stored in separate tables. An booking references exactly one reservation of either kind.
+Flight reservations and hotel reservations are stored in separate tables. A booking references exactly one reservation of either kind.
 
 ## Booking Lifecycle
 
-Every change of an booking's state is published as an event (for example `BookingCreated`, `PaymentAuthorized`, `BookingConfirmed`, `BookingFailed`, `BookingCancelled`, `BookingExpired`). The Booking, Payment and Supplier Integration services coordinate the workflow by reacting to these events.
+Every change of a booking's state is published as an event (for example `BookingCreated`, `PaymentAuthorized`, `BookingConfirmed`, `BookingFailed`, `BookingCancelled`, `BookingExpired`). The Booking, Payment and Supplier Integration services coordinate the workflow by reacting to these events.
 
 ```
 PENDING -> PAYMENT_AUTHORIZED -> CONFIRMED
@@ -59,7 +59,7 @@ PENDING -> PAYMENT_AUTHORIZED -> CONFIRMED
 CONFIRMED -> CANCELLED
 ```
 
-1. The customer creates an booking; the system revalidates price and availability and places a hold.
+1. The customer creates a booking; the system revalidates price and availability and places a hold.
 2. The payment is authorized.
 3. The booking is requested from the supplier.
 4. After the supplier confirms, the payment is captured and the booking becomes `CONFIRMED`.
