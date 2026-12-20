@@ -1,4 +1,4 @@
-Yalla Booking System High-Level Design
+## Yalla Booking System High-Level Design
 ```mermaid
 flowchart LR
     subgraph CLIENT["Client & Edge Layer"]
