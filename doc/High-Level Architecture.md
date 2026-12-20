@@ -1,7 +1,7 @@
 ## Yalla Booking System High-Level Design
 ```mermaid
 flowchart LR
-    subgraph CLIENT["Client & Edge Layer"]
+    subgraph CLIENT["Client Layer"]
         C["Web & Mobile Clients"]
         CDN["CDN"]
         OBJ[("Object Storage (Static Assets)")]
@@ -9,13 +9,13 @@ flowchart LR
         CDN --> OBJ
     end
 
-    LB["Load Balancer / Reverse Proxy (TLS, Rate Limiting)"]
+    LB["API Gateway (TLS, Rate Limiting, Routing)"]
     C -->|"HTTPS (API Requests)"| LB
 
-    subgraph APP["Yalla Modular Monolith (Single Deployable Application)"]
+    subgraph APP["Yalla System Modular Monolith"]
         API["API Layer (REST Controllers & JWT Auth)"]
 
-        subgraph MODULES["Domain Modules (In-Process Calls)"]
+        subgraph MODULES["Domain Services Modules"]
             UM["User Management"]
             SF["Search and Filter"]
             SI["Supplier Integration"]
@@ -59,7 +59,7 @@ flowchart LR
         REDIS[("Redis Cache (Search Results)")]
 
         subgraph PG["Single PostgreSQL Database"]
-            PRIM[("PostgreSQL Primary (Logical Schemas per Module)")]
+            PRIM[("PostgreSQL Primary")]
             REP[("PostgreSQL Read Replica")]
             PRIM -.->|"Replication"| REP
         end
