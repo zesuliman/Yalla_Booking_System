@@ -1,1 +1,79 @@
-<iframe src="https://mermaid.live/embed?theme=default&look=classic&mode=light#pako:eNqdVMFu4zYQ_ZUBD4EDOJt2jzkUkG05UWM7LCVtuhUXBSNPZGIp0aWopMbu_ntB2XJlVvahPknPb96bGc3MN5LrNZI78qr0e74RxsKCccMrAIC6eSmM2G5guojCVZJxMlUSKwsLsUPDyZeO6H7TjJNnfIErWOoXqRD23NqnzVZOZ7bycbi5-eU7Jw9JQmMYxVZYmUNQ12jra06-u8COj9XaPXav988ZJwGN4F5YfBc7GDHdWFkVY2DCIixkKe0Yfn1O4JNQci2s1NV1z9_zdlIM_2qwPljfP_ftjl2JQ_YpmoZxxkmM5k3muG8MjOJdlQML4-TWSV57pabLjJO0RgNLUYkCS9fSg4JHjeetuDD5BkS1hrlUFs05cuTIzXarJBqIKouFaWs9w6cs44Qal7fTbns1FSpv1KWoyWPGyUTrr7Iqzgm7AqnYXSisnaaVtvJV5pfcmMuR4ZvE932SmOuyxGp9MYi2QVtt7HCS_xkgNwCQLj0gnnvA5NEDGPMB2heO53udyAPoMWzyOAz8G9Ixlh6wSgaHMvw9CdkqWGSchH9bNJVQ_VHw1_EpSJOHjJN7rQuFcAtzkeOL1l9h9BQ0dgMfP_wEt_AUzab-GMcp7ZvMlSw2Fq7gQVtUcJzDgEa-KQ0-9yO7SaFGv8l1uz_WyC2O3T9UKN84cfuevEslNYzCUkgFVxAv4-vzXzhdtj1rqz1-i2jf6ZR2CN2zaPC5Q1ZJiyTDB2AWJEHGyUxYAbHVBgcPIwtnUZyN3ESuZQ1TkW8QRoelZlg3qj0z11_6Hqc-k5_dzXQGDGs0b_vhn008p_aW_UlZtHR2VNe2MBj_tgBqZCnMDkaHva3HXdPdk5G5rIpjCqdqLKSeGEPh9nCrZC6GY1wGcPOhvakHoku4veJOsB_hfSiv7o_dpbyCsCq6WzlYeHqxcCdSj2F_SeoxnJyehS7qwfLT_1F-eqn89Ez5A504nIp2evr4Yf33XfYm1wPZAHgM7yXC6CnmbU16InAE-wJsgHgEe8TDPnlEekokY1IYuSZ31jQ4JiWaUrhX8o0Tu8ESObnjZI2volGWkx9kTLai-kPrsgsxuik25O5VqBp__AP5IaTy" width="100%" height="480" style="border:0" loading="lazy" title="Mermaid diagram" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+```mermaid
+flowchart LR
+    subgraph CLIENT["Client Layer"]
+        C["Web & Mobile Clients"]
+        CDN["CDN"]
+        C -->|"HTTPS (Static Assets)"| CDN
+    end
+
+    GW["API Gateway (Routing, Rate Limit, JWT Validation)"]
+    C -->|"HTTPS (API Requests)"| GW
+
+    subgraph SERVICES["Service Layer (Sync REST/HTTP)"]
+        UM["User Management Service"]
+        SF["Search and Filter Service"]
+        SI["Supplier Integration Service"]
+        PR["Price and Rate Calculation Service"]
+        BK["Booking Service"]
+        PM["Payment Service"]
+        NT["Notification Service"]
+        RR["Review and Recommendation Service"]
+        RP["Reporting Service"]
+    end
+
+    GW --> UM
+    GW --> SF
+    GW --> BK
+    GW --> RR
+    GW --> RP
+
+    SF --> SI
+    SF --> PR
+    BK --> PR
+    BK --> SI
+    BK --> PM
+    BK --> NT
+
+    subgraph EXTERNAL["External Integrations"]
+        OAUTH["Google / Facebook (OAuth 2.0 / OIDC)"]
+        SUP["External Flight & Hotel Supplier APIs"]
+        PAY["External Payment Provider (Stripe, PayPal)"]
+        TW["Twilio (Email & SMS)"]
+    end
+
+    UM --> OAUTH
+    SI --> SUP
+    PM --> PAY
+    NT --> TW
+
+    subgraph DATA["Data Store Layer"]
+        REDIS[("Redis Cache (Search Results)")]
+
+        subgraph DB1["Core Reservation DB"]
+            C_PRIM[("PostgreSQL Primary (Bookings, Payments, Pricing)")]
+            C_REP[("PostgreSQL Read Replica")]
+            C_PRIM -.->|"Replication"| C_REP
+        end
+
+        subgraph DB2["User & Engagement DB"]
+            U_PRIM[("PostgreSQL Primary (Users, Reviews, Notification Logs)")]
+            U_REP[("PostgreSQL Read Replica")]
+            U_PRIM -.->|"Replication"| U_REP
+        end
+    end
+
+    SF --> REDIS
+
+    BK --> C_PRIM
+    PM --> C_PRIM
+    PR --> C_PRIM
+    BK --> C_REP
+    RP --> C_REP
+
+    UM --> U_PRIM
+    UM --> U_REP
+    RR --> U_PRIM
+    RR --> U_REP
+    NT --> U_PRIM
+    RP --> U_REP
+```
