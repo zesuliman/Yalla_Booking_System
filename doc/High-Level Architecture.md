@@ -12,10 +12,10 @@ flowchart LR
     LB["API Gateway (TLS, Rate Limiting, Routing)"]
     C -->|"HTTPS (API Requests)"| LB
 
-    subgraph APP["Yalla System Modular Monolith"]
+    subgraph APP["Yalla Modular Monolith"]
         API["API Layer (REST Controllers & JWT Auth)"]
 
-        subgraph MODULES["Domain Services Modules"]
+        subgraph MODULES["Domain Services Layer"]
             UM["User Management"]
             SF["Search and Filter"]
             SI["Supplier Integration"]
