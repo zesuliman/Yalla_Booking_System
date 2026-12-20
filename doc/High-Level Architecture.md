@@ -1,38 +1,47 @@
+Yalla Booking System High-Level Design
 ```mermaid
 flowchart LR
-    subgraph CLIENT["Client Layer"]
+    subgraph CLIENT["Client & Edge Layer"]
         C["Web & Mobile Clients"]
         CDN["CDN"]
+        OBJ[("Object Storage (Static Assets)")]
         C -->|"HTTPS (Static Assets)"| CDN
+        CDN --> OBJ
     end
 
-    GW["API Gateway (Routing, Rate Limit, JWT Validation)"]
-    C -->|"HTTPS (API Requests)"| GW
+    LB["Load Balancer / Reverse Proxy (TLS, Rate Limiting)"]
+    C -->|"HTTPS (API Requests)"| LB
 
-    subgraph SERVICES["Service Layer (Sync REST/HTTP)"]
-        UM["User Management Service"]
-        SF["Search and Filter Service"]
-        SI["Supplier Integration Service"]
-        PR["Price and Rate Calculation Service"]
-        BK["Booking Service"]
-        PM["Payment Service"]
-        NT["Notification Service"]
-        RR["Review and Recommendation Service"]
-        RP["Reporting Service"]
+    subgraph APP["Yalla Modular Monolith (Single Deployable Application)"]
+        API["API Layer (REST Controllers & JWT Auth)"]
+
+        subgraph MODULES["Domain Modules (In-Process Calls)"]
+            UM["User Management"]
+            SF["Search and Filter"]
+            SI["Supplier Integration"]
+            PR["Price and Rate Calculation"]
+            BK["Booking (Orchestrator)"]
+            PM["Payment"]
+            NT["Notification"]
+            RR["Review and Recommendation"]
+            RP["Reporting"]
+        end
+
+        API --> UM
+        API --> SF
+        API --> BK
+        API --> RR
+        API --> RP
+
+        SF --> SI
+        SF --> PR
+        BK --> PR
+        BK --> SI
+        BK --> PM
+        BK --> NT
     end
 
-    GW --> UM
-    GW --> SF
-    GW --> BK
-    GW --> RR
-    GW --> RP
-
-    SF --> SI
-    SF --> PR
-    BK --> PR
-    BK --> SI
-    BK --> PM
-    BK --> NT
+    LB --> API
 
     subgraph EXTERNAL["External Integrations"]
         OAUTH["Google / Facebook (OAuth 2.0 / OIDC)"]
@@ -49,31 +58,25 @@ flowchart LR
     subgraph DATA["Data Store Layer"]
         REDIS[("Redis Cache (Search Results)")]
 
-        subgraph DB1["Core Reservation DB"]
-            C_PRIM[("PostgreSQL Primary (Bookings, Payments, Pricing)")]
-            C_REP[("PostgreSQL Read Replica")]
-            C_PRIM -.->|"Replication"| C_REP
-        end
-
-        subgraph DB2["User & Engagement DB"]
-            U_PRIM[("PostgreSQL Primary (Users, Reviews, Notification Logs)")]
-            U_REP[("PostgreSQL Read Replica")]
-            U_PRIM -.->|"Replication"| U_REP
+        subgraph PG["Single PostgreSQL Database"]
+            PRIM[("PostgreSQL Primary (Logical Schemas per Module)")]
+            REP[("PostgreSQL Read Replica")]
+            PRIM -.->|"Replication"| REP
         end
     end
 
     SF --> REDIS
 
-    BK --> C_PRIM
-    PM --> C_PRIM
-    PR --> C_PRIM
-    BK --> C_REP
-    RP --> C_REP
+    UM --> PRIM
+    PR --> PRIM
+    BK --> PRIM
+    PM --> PRIM
+    NT --> PRIM
+    RR --> PRIM
 
-    UM --> U_PRIM
-    UM --> U_REP
-    RR --> U_PRIM
-    RR --> U_REP
-    NT --> U_PRIM
-    RP --> U_REP
+    UM --> REP
+    BK --> REP
+    RR --> REP
+    RP --> REP
+
 ```
