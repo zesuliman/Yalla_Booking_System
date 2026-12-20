@@ -20,7 +20,7 @@ flowchart LR
             SF["Search and Filter"]
             SI["Supplier Integration"]
             PR["Price and Rate Calculation"]
-            BK["Booking (Orchestrator)"]
+            BK["Booking"]
             PM["Payment"]
             NT["Notification"]
             RR["Review and Recommendation"]
@@ -66,6 +66,7 @@ flowchart LR
     end
 
     SF --> REDIS
+    PR --> REDIS
 
     UM --> PRIM
     PR --> PRIM
